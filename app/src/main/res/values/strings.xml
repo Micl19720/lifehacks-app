@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Лайфхаки для жизни</string>
+
+    <!-- Яндекс РСЯ: ID рекламного блока (баннер). Формат: R-M-XXXXXX-Y.
+         Вставь свой из кабинета Яндекс Рекламы, иначе баннер не наполнится. -->
+    <string name="yandex_banner_unit_id">R-M-XXXXXXXXXX</string>
 </resources>

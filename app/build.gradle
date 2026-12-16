@@ -48,6 +48,6 @@ android {
 }
 
 dependencies {
-    // AdMob (реклама)
-    implementation 'com.google.android.gms:play-services-ads:23.2.0'
+    // Яндекс РСЯ (реклама, платит на карту РФ). AdMob не платит на российские реквизиты.
+    implementation 'com.yandex.android:mobileads:8.6.0'
 }
