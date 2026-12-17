@@ -101,15 +101,15 @@ python3 gen_pro_codes.py 20     # 20 кодов
 ```bash
 cd bot
 pip install -r requirements.txt        # ставит python-telegram-bot
-```
-1. Открой Telegram → **@BotFather** → `/newbot` → придумай имя → получи **токен**.
-2. В файле `bot/sell_pro_bot.py` вставь токен в строку `BOT_TOKEN = "..."`.
-3. Запусти:
-```bash
 python3 sell_pro_bot.py
 ```
-4. Напиши своему боту `/start` → проверь, что кнопка «Купить Pro» работает.
-5. Кидай ссылку на бота людям: `t.me/твой_бот`.
+> Бот **уже создан**: `t.me/lifehacks_pro_bot`. Токен лежит в `bot/bot_token.txt`
+> (он в `.gitignore` — в репозиторий не попадёт, репо публичный!). Токен читается
+> из этого файла или из переменной окружения `BOT_TOKEN`. Вставлять ничего не надо.
+
+1. Запусти `python3 sell_pro_bot.py`.
+2. Напиши боту `/start` → проверь, что кнопка «Купить Pro» работает.
+3. Кидай ссылку на бота людям: `t.me/lifehacks_pro_bot`.
 
 ### Что важно
 - `PRO_SECRET` в боте **должен совпадать** с `MainActivity.java` (там уже `LifehacksPro2026#dsh`).
@@ -117,6 +117,7 @@ python3 sell_pro_bot.py
 - Проданные коды сохраняются в `bot/sold_codes.json`; `/stats` покажет, сколько продано.
 - ⚠️ Запустить бот нужно на машине, **откуда доступен Telegram** (api.telegram.org). В этом
   окружении Telegram отрезан — поэтому здесь не запускался, код написан и проверен на синтаксис.
+- ⚠️ **Не удаляй и не заливай `bot_token.txt` в git** — это ключ к твоему боту.
 
 ### Потом (для масштаба)
 - Выводить Stars в деньги — через [Fragment](https://fragment.com) / TON-кошелёк (отдельный шаг).
