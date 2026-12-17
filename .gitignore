@@ -12,6 +12,10 @@ keystore.properties
 *.keystore
 local.properties
 
+# === Bot secrets ===
+bot/bot_token.txt
+bot/sold_codes.json
+
 # === IDE ===
 .idea/
 *.iml

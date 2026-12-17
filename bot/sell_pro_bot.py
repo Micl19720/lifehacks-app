@@ -31,10 +31,18 @@ from telegram.ext import (
 )
 
 # ================= НАСТРОЙКИ =================
-BOT_TOKEN = "ПАСТЬ_СЮДА_ТОКЕН_ОТ_BOTFATHER"   # <- вставь токен от @BotFather
+# Токен берётся из переменной окружения BOT_TOKEN или из файла bot/bot_token.txt.
+# НЕ храни токен в git — репозиторий публичный!
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
+if not BOT_TOKEN:
+    _token_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot_token.txt")
+    if os.path.exists(_token_file):
+        with open(_token_file, encoding="utf-8") as f:
+            BOT_TOKEN = f.read().strip()
+
 PRO_SECRET = "LifehacksPro2026#dsh"            # <- ДОЛЖЕН совпадать с MainActivity.java
 PRICE_STARS = 99                               # цена в Telegram Stars
-SOLD_FILE = "sold_codes.json"                  # файл проданных кодов
+SOLD_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sold_codes.json")
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO
@@ -136,8 +144,8 @@ async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 def main() -> None:
-    if "ПАСТЬ" in BOT_TOKEN:
-        print("❌ Вставь BOT_TOKEN в файл (строку BOT_TOKEN).")
+    if not BOT_TOKEN:
+        print("❌ Токен не найден. Положи его в bot/bot_token.txt или задай переменную BOT_TOKEN.")
         return
     app = Application.builder().token(BOT_TOKEN).build()
 
