@@ -2,6 +2,7 @@ package com.lifehacks.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
@@ -9,8 +10,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.yandex.mobile.ads.banner.BannerAdEventListener;
 import com.yandex.mobile.ads.banner.BannerAdSize;
@@ -128,14 +137,57 @@ public class MainActivity extends Activity {
 
 };
 
+    // ===== PRO-ВЕРСИЯ =====
+    private static final String PRO_SECRET = "LifehacksPro2026#dsh";
+    private static final String PREFS = "lifehacks_prefs";
+    private static final String KEY_PRO = "pro_active";
+
+    private boolean pro = false;
+    private final List<Object[]> ITEMS = new ArrayList<>();
+
+    // Бонусные лайфхаки — открываются только в Pro
+    private static final String[][] PREMIUM = {
+        {"Как создать пассивный доход", "Деньги могут работать на тебя.\n\n1. Откладывай процент от дохода.\n2. Вкладывай в простые активы.\n3. Повторяй месяц за месяцем.\n\nПассивный доход = время + дисциплина.", "💰"},
+        {"Как выйти из долгов", "Долги давят, но из них выходят.\n\n1. Выпиши все долги с процентами.\n2. Сначала гаси самый дорогой.\n3. Не бери новые, пока не разобрался.\n\nПошагово — выйдешь.", "💰"},
+        {"Как сделать первый сайт", "Сайт — это просто, если по шагам.\n\n1. Выбери тему.\n2. Собери на конструкторе.\n3. Запусти и добавь на карту.\n\nПервый сайт за день.", "📱"},
+        {"Как монетизировать хобби", "Хобби может приносить деньги.\n\n1. Определи, что делаешь хорошо.\n2. Покажи людям (блог, соцсети).\n3. Продавай результат или услугу.\n\nХобби = доход.", "💰"},
+        {"Как выучить английский бесплатно", "Английский — бесплатно.\n\n1. Приложения + видео.\n2. 15 минут каждый день.\n3. Смотри сериалы с субтитрами.\n\nРезультат через 3 месяца.", "📱"},
+        {"Как получить удалёнку", "Удалёнка — реально.\n\n1. Собери портфолио.\n2. Ищи на биржах фриланса.\n3. Начни с малых задач.\n\nПервые заказы — быстро.", "💰"},
+        {"Как правильно торговаться на рынке", "Торг — это навык.\n\n1. Улыбнись и спроси скидку.\n2. Покажи, что готов уйти.\n3. Не бойся назвать свою цену.\n\nЭкономия с каждой покупки.", "💰"},
+        {"Как сделать бюджет на год", "Годовой бюджет — план.\n\n1. Посчитай доходы и расходы.\n2. Разложи по месяцам.\n3. Откладывай на крупные цели.\n\nПлан = спокойствие.", "💰"},
+        {"Как написать свою первую книгу", "Книга — это реально.\n\n1. Выбери тему, которую знаешь.\n2. Пиши по 500 слов в день.\n3. Собери и опубликуй.\n\nЧерез месяц будет черновик.", "📱"},
+        {"Как запустить свой онлайн-курс", "Знания можно продавать.\n\n1. Выбери тему, в которой разбираешься.\n2. Собери уроки.\n3. Запусти и продавай.\n\nКурс = доход с одного труда.", "💰"},
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        pro = isPro();
+
+        // Собираем общий список: бесплатные + Pro-бонусы
+        ITEMS.clear();
+        for (String[] h : LIFEHACKS) ITEMS.add(new Object[]{h[0], h[1], h[2], Boolean.FALSE});
+        for (String[] h : PREMIUM) ITEMS.add(new Object[]{h[0], h[1], h[2], Boolean.TRUE});
+
         ListView list = findViewById(R.id.list);
         list.setAdapter(new LifehackAdapter());
 
+        Button proButton = findViewById(R.id.proButton);
+        proButton.setOnClickListener(v -> showProDialog());
+
+        refreshProUi();
+
+        if (!pro) {
+            setupBanner();
+        } else {
+            LinearLayout bannerContainer = findViewById(R.id.bannerContainer);
+            if (bannerContainer != null) bannerContainer.setVisibility(View.GONE);
+        }
+    }
+
+    private void setupBanner() {
         // Инициализация Яндекс РСЯ + загрузка баннера
         YandexAds.initialize(this, () -> {});
         BannerAdView banner = findViewById(R.id.banner);
@@ -167,6 +219,87 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ===== PRO: состояние, код активации, диалоги =====
+
+    private boolean isPro() {
+        SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
+        return sp.getBoolean(KEY_PRO, false);
+    }
+
+    private void setPro(boolean value) {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_PRO, value).apply();
+        pro = value;
+        refreshProUi();
+    }
+
+    private void refreshProUi() {
+        Button proButton = findViewById(R.id.proButton);
+        if (proButton != null) {
+            proButton.setText(pro ? getString(R.string.pro_active) : getString(R.string.pro_button));
+        }
+        LinearLayout bannerContainer = findViewById(R.id.bannerContainer);
+        if (bannerContainer != null) {
+            bannerContainer.setVisibility(pro ? View.GONE : View.VISIBLE);
+        }
+        ListView list = findViewById(R.id.list);
+        if (list != null) list.invalidateViews();
+    }
+
+    // Код: 16 символов (10 токен + 6 контрольных). Формат: TOKEN + SHA256(секрет+токен)[:6]
+    private boolean isValidProCode(String code) {
+        String c = (code == null ? "" : code).toUpperCase().replaceAll("[^A-Z0-9]", "");
+        if (c.length() != 16) return false;
+        String token = c.substring(0, 10);
+        String sig = c.substring(10, 16);
+        return sha256Hex(PRO_SECRET + token).substring(0, 6).equals(sig);
+    }
+
+    private String sha256Hex(String s) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] d = md.digest(s.getBytes("UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : d) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void showProDialog() {
+        if (pro) {
+            Toast.makeText(this, getString(R.string.pro_active), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.pro_title))
+                .setMessage(getString(R.string.pro_benefits) + "\n\n" + getString(R.string.pro_price))
+                .setPositiveButton(getString(R.string.pro_activate), (d, w) -> showCodeDialog())
+                .setNegativeButton("Позже", null)
+                .show();
+    }
+
+    private void showCodeDialog() {
+        final EditText input = new EditText(this);
+        input.setHint(getString(R.string.pro_code_hint));
+        input.setSingleLine(true);
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.pro_activate))
+                .setView(input)
+                .setPositiveButton("ОК", (d, w) -> {
+                    String code = input.getText().toString();
+                    if (isValidProCode(code)) {
+                        setPro(true);
+                        Toast.makeText(this, getString(R.string.pro_activated), Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(this, getString(R.string.pro_invalid), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
     private int colorFor(String emoji) {
         switch (emoji) {
             case "💰": return Color.parseColor("#00b894"); // деньги — зелёный
@@ -178,8 +311,8 @@ public class MainActivity extends Activity {
     }
 
     private class LifehackAdapter extends BaseAdapter {
-        @Override public int getCount() { return LIFEHACKS.length; }
-        @Override public Object getItem(int i) { return LIFEHACKS[i]; }
+        @Override public int getCount() { return ITEMS.size(); }
+        @Override public Object getItem(int i) { return ITEMS.get(i); }
         @Override public long getItemId(int i) { return i; }
 
         @Override
@@ -194,17 +327,34 @@ public class MainActivity extends Activity {
             TextView preview = v.findViewById(R.id.preview);
             View strip = v.findViewById(R.id.strip);
 
-            String[] item = LIFEHACKS[position];
-            emoji.setText(item[2]);
-            title.setText(item[0]);
-            preview.setText(item[1].replace("\n", " "));
-            strip.setBackgroundColor(colorFor(item[2]));
+            Object[] item = ITEMS.get(position);
+            String itemTitle = (String) item[0];
+            String itemText = (String) item[1];
+            String itemEmoji = (String) item[2];
+            boolean premium = (Boolean) item[3];
 
-            v.setOnClickListener(view -> new AlertDialog.Builder(MainActivity.this)
-                    .setTitle(item[0])
-                    .setMessage(item[1])
-                    .setPositiveButton("Понятно", null)
-                    .show());
+            emoji.setText(premium && !pro ? "🔒" : itemEmoji);
+            title.setText(premium && !pro ? "🔒 " + itemTitle : itemTitle);
+            preview.setText(premium && !pro
+                    ? getString(R.string.pro_locked)
+                    : itemText.replace("\n", " "));
+            strip.setBackgroundColor(premium && !pro
+                    ? Color.parseColor("#9aa5b1")
+                    : colorFor(itemEmoji));
+
+            final String fTitle = itemTitle;
+            final String fText = itemText;
+            v.setOnClickListener(view -> {
+                if (premium && !pro) {
+                    showProDialog();
+                } else {
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle(fTitle)
+                            .setMessage(fText)
+                            .setPositiveButton("Понятно", null)
+                            .show();
+                }
+            });
 
             return v;
         }

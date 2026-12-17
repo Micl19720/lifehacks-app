@@ -5,4 +5,16 @@
     <!-- Яндекс РСЯ: ID рекламного блока (баннер). Формат: R-M-XXXXXX-Y.
          Вставь свой из кабинета Яндекс Рекламы, иначе баннер не наполнится. -->
     <string name="yandex_banner_unit_id">R-M-XXXXXXXXXX</string>
+
+    <!-- Pro-версия -->
+    <string name="pro_title">⭐ Pro-версия</string>
+    <string name="pro_button">⭐ Купить Pro — без рекламы и бонусы</string>
+    <string name="pro_active">✅ Pro активен</string>
+    <string name="pro_price">99 ₽ — разово, навсегда</string>
+    <string name="pro_benefits">— Без рекламы\n— 10 бонусных лайфхаков\n— Новые лайфхаки будут добавляться</string>
+    <string name="pro_activate">Активировать код</string>
+    <string name="pro_code_hint">Введи код активации (например, из бота)</string>
+    <string name="pro_locked">🔒 Доступно в Pro-версии</string>
+    <string name="pro_activated">Pro активирован! 🎉</string>
+    <string name="pro_invalid">Неверный код. Проверь и попробуй ещё раз.</string>
 </resources>
